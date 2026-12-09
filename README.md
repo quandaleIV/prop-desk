@@ -19,7 +19,7 @@ Push to GitHub and enable **Settings → Pages → Deploy from branch → main /
 
 ## Notion journal sync
 
-`.github/workflows/sync-journal.yml` runs every hour. It reads the last 30 live trades from the Notion journal and writes their net R, wins, losses and current losing streak to `settings`.
+`.github/workflows/sync-journal.yml` runs every day after the trading session (6:07pm Sydney). It reads the last 30 live trades from the Notion journal and writes their net R, wins, losses and current losing streak to `settings`.
 
 1. Run `supabase/journal-sync.sql` in the Supabase SQL Editor.
 2. Create a Notion internal integration at notion.so/profile/integrations, copy its secret, and share the Futures Trading Journal database with it (database ··· → Connections).

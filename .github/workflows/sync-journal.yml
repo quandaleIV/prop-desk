@@ -2,7 +2,7 @@ name: Sync journal
 
 on:
   schedule:
-    - cron: '7 * * * *'   # every hour
+    - cron: '7 7 * * *'   # every day, 6:07pm Sydney (5:07pm in winter), after the trading session
   workflow_dispatch:       # "Run workflow" button for a manual sync
 
 permissions:
