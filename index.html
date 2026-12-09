@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prop Scaling Desk</title>
+<meta name="description" content="Eval budget, accounts, payouts and kill switches for a prop firm scaling plan.">
+<meta name="theme-color" content="#EEF1F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1420" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233550E8'/%3E%3Cpath d='M7 21l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Signed out -->
+<main id="authView" class="auth" hidden>
+  <div class="auth-card">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Prop Scaling Desk</div>
+    <h1 class="auth-title">Sign in to your desk</h1>
+    <form id="authForm" autocomplete="on">
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" required autocomplete="email">
+      <label for="authPass">Password</label>
+      <input id="authPass" type="password" required minlength="6" autocomplete="current-password">
+      <button class="btn primary wide" type="submit" id="authSubmit">Sign in</button>
+      <p class="note" id="authNote"></p>
+    </form>
+    <button class="linkish" type="button" id="authToggle">First time here? Create your account</button>
+  </div>
+</main>
+
+<!-- Not configured -->
+<main id="setupView" class="auth" hidden>
+  <div class="auth-card">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Prop Scaling Desk</div>
+    <h1 class="auth-title">Connect Supabase</h1>
+    <p class="note">Add your Supabase project URL and anon key to <code>config.js</code>, then reload. The README has the steps.</p>
+  </div>
+</main>
+
+<!-- Signed in -->
+<div id="appView" class="wrap" hidden>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Prop Scaling Desk</div>
+    <div class="top-meta">
+      <span id="monthLabel"></span>
+      <button class="linkish" type="button" id="signOut">Sign out</button>
+    </div>
+  </header>
+
+  <section class="verdict" aria-live="polite">
+    <p class="verdict-state" id="verdictState"></p>
+    <h1 class="verdict-title" id="verdictTitle">Loading your desk</h1>
+    <p class="verdict-why" id="verdictWhy"></p>
+
+    <div class="slips" id="slips" aria-label="This month's eval budget"></div>
+    <p class="slips-caption" id="slipsCaption"></p>
+  </section>
+
+  <section class="facts" aria-label="Key numbers">
+    <div class="fact"><span class="fact-label">Net, all time</span><span class="fact-num" id="fNet">A$0</span><span class="fact-sub" id="fNetSub"></span></div>
+    <div class="fact"><span class="fact-label">Loss ceiling used</span><span class="fact-num" id="fCeil">0%</span><span class="fact-sub" id="fCeilSub"></span></div>
+    <div class="fact"><span class="fact-label">Phase</span><span class="fact-num" id="fPhase">1</span><span class="fact-sub" id="fPhaseSub"></span></div>
+    <div class="fact"><span class="fact-label">Last 30 trades</span><span class="fact-num" id="fR30">–</span><span class="fact-sub" id="fR30Sub"></span></div>
+  </section>
+
+  <div class="cols">
+    <section class="block" aria-labelledby="accH">
+      <div class="block-head">
+        <h2 id="accH">Accounts</h2>
+        <span class="slot-meter" id="slotMeter"></span>
+      </div>
+      <div id="board"></div>
+    </section>
+
+    <section class="block" aria-labelledby="logH">
+      <div class="block-head"><h2 id="logH">Log</h2><span class="muted small">Amounts in AUD</span></div>
+      <div class="quick" id="quick"></div>
+      <form id="logForm" class="logform" autocomplete="off">
+        <div class="field">
+          <label for="fKind">What happened</label>
+          <select id="fKind">
+            <option value="eval">Bought an eval</option>
+            <option value="reset">Paid for a reset</option>
+            <option value="tool">Paid a subscription</option>
+            <option value="payout">Received a payout</option>
+            <option value="other">Other cost</option>
+          </select>
+        </div>
+        <div class="field"><label for="fLabel">Name</label><input id="fLabel" placeholder="LucidFlex 25K #3"></div>
+        <div class="field" id="fAcctWrap" hidden><label for="fAcct">From account</label><select id="fAcct"></select></div>
+        <div class="row2">
+          <div class="field"><label for="fAmt">Amount</label><input id="fAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
+          <div class="field"><label for="fDate">Date</label><input id="fDate" type="date"></div>
+        </div>
+        <button class="btn primary wide" type="submit" id="fSubmit">Add to ledger</button>
+        <p class="note" id="formNote" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <section class="block" aria-labelledby="chartH">
+    <div class="block-head">
+      <h2 id="chartH">Spend and payouts by month</h2>
+      <div class="legend"><span><i class="k-eval"></i>Evals and resets</span><span><i class="k-tools"></i>Tools</span><span><i class="k-pay"></i>Payouts</span><span><i class="k-budget"></i>Budget</span></div>
+    </div>
+    <div class="chart-scroll"><svg id="chart" class="chart" viewBox="0 0 760 250" role="img" aria-label="Monthly spend against budget, with payouts"></svg></div>
+  </section>
+
+  <section class="block" aria-labelledby="ledH">
+    <div class="block-head"><h2 id="ledH">Ledger</h2><span class="muted small" id="ledCount"></span></div>
+    <div class="table-scroll"><table class="ledger"><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Amount</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="ledBody"></tbody></table></div>
+  </section>
+
+  <section class="block" aria-labelledby="rulesH">
+    <div class="block-head"><h2 id="rulesH">Kill switches</h2></div>
+    <ul class="rules" id="rules"></ul>
+  </section>
+
+  <details class="block fold">
+    <summary><h2>What's normal at $150 eval risk</h2></summary>
+    <div class="normal">
+      <div>
+        <h3>Passes out of 10 evals, if the edge is real</h3>
+        <svg id="dist" class="dist" viewBox="0 0 440 180" role="img" aria-label="Chance of each number of passes out of 10 at a 74% pass rate"></svg>
+        <p class="muted small">74% expected. 7 to 10 is on track (78% of the time), 5 to 6 means check the journal (22%), 4 or fewer means stop and review (2% by luck).</p>
+      </div>
+      <div class="scen">
+        <div>
+          <h3>Normal, keep going</h3>
+          <ul>
+            <li>2 evals failing back to back (41% chance in any 10)</li>
+            <li>6 or 7 losses in a row</li>
+            <li>An eval dipping below its start before passing</li>
+            <li>2 or 3 copied evals breaching the same day</li>
+            <li>A month with no eval passed</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not normal, stop and look</h3>
+          <ul>
+            <li>4 or fewer passes out of 10</li>
+            <li>Last 30 trades at 0R or below</li>
+            <li>10 or more losses in a row</li>
+            <li>Losses often bigger than 1R</li>
+            <li>Cutting size or skipping setups near the floor</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="bench">
+        <thead><tr><th>Measure</th><th>Expected</th><th>Normal range</th><th>Look into it</th></tr></thead>
+        <tbody>
+          <tr><td>Win rate, excluding breakevens</td><td>40%</td><td>30% to 50% over 30 trades</td><td>Under 25%</td></tr>
+          <tr><td>Net R, last 30 trades</td><td>+12R</td><td>About −0.5R to +24R</td><td>0R or below</td></tr>
+          <tr><td>Losing streak</td><td>–</td><td>Up to 7</td><td>10 or more</td></tr>
+          <tr><td>Eval pass rate</td><td>74%</td><td>5 to 9 of 10</td><td>4 or fewer</td></tr>
+          <tr><td>Time to pass an eval</td><td>~11 trading days</td><td>2 to 7 weeks</td><td></td></tr>
+          <tr><td>Funded reaching first payout</td><td>87%</td><td>About 9 of 10</td><td>3 lost before a payout</td></tr>
+          <tr><td>Time to first payout</td><td>~13 trading days</td><td>About 4 to 5 weeks</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="block fold">
+    <summary><h2>The plan</h2></summary>
+    <div class="plan">
+      <div><h3>Risk</h3><p>$150 per trade on evals (6 losses fit, the 7th breaches). $100 per trade once funded (9 losses fit). Scale by adding accounts, never by raising risk.</p></div>
+      <div><h3>Phase 1, until 2 payouts</h3><p>3 evals at a time, started a week apart. Replace a failed eval within a couple of days. Stay inside the monthly eval budget.</p></div>
+      <div><h3>Phase 2, after 2 payouts</h3><p>Raise to 5 evals at a time and pay for new ones from payouts. Request each payout the day the account is eligible.</p></div>
+      <div><h3>Phase 3, after 4 payouts</h3><p>Add 1 eval slot for every 2 more payouts, up to the firm's account limit.</p></div>
+    </div>
+  </details>
+
+  <details class="block fold" id="settingsFold">
+    <summary><h2>Settings</h2></summary>
+    <form id="setForm" class="settings">
+      <div class="field"><label for="sEval">Eval budget per month</label><input id="sEval" type="number" min="0" step="1"></div>
+      <div class="field"><label for="sTools">Tools budget per month</label><input id="sTools" type="number" min="0" step="1"></div>
+      <div class="field"><label for="sPrice">Eval price</label><input id="sPrice" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="sCeil">Total loss ceiling</label><input id="sCeil" type="number" min="0" step="1"></div>
+      <div class="field"><label for="sR30">Last 30 trades, net R</label><input id="sR30" type="number" step="0.1" placeholder="From your journal"></div>
+      <button class="btn primary" type="submit">Save settings</button>
+      <p class="note" id="setNote" role="status"></p>
+    </form>
+  </details>
+
+  <footer class="foot muted small">Your data is stored in your Supabase project and only your login can read it.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
