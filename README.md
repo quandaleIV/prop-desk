@@ -16,3 +16,12 @@ The anon key is safe to publish. Row level security means each login can only re
 ## Deploy
 
 Push to GitHub and enable **Settings → Pages → Deploy from branch → main / root**.
+
+## Notion journal sync
+
+`.github/workflows/sync-journal.yml` runs every hour. It reads the last 30 live trades from the Notion journal and writes their net R, wins, losses and current losing streak to `settings`.
+
+1. Run `supabase/journal-sync.sql` in the Supabase SQL Editor.
+2. Create a Notion internal integration at notion.so/profile/integrations, copy its secret, and share the Futures Trading Journal database with it (database ··· → Connections).
+3. In the repo: Settings → Secrets and variables → Actions → add `NOTION_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY`.
+4. Actions → Sync journal → Run workflow to test it.

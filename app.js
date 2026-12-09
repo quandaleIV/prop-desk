@@ -21,6 +21,7 @@
   };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const daysSince = s => s ? Math.max(0, Math.round((Date.now() - new Date(s + 'T00:00:00').getTime()) / 864e5)) : 0;
+  const ago = iso => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
   const note = (el, msg, kind) => { el.textContent = msg; el.className = 'note' + (kind ? ' ' + kind : ''); };
 
   // ---------- numbers ----------
@@ -100,7 +101,7 @@
     $('fCeil').className = 'fact-num ' + (ceilHit ? 'neg' : '');
     $('fPhase').textContent = P.phase; $('fPhaseSub').textContent = `${T.payouts} payout${T.payouts === 1 ? '' : 's'} · ${P.slots} eval slots`;
     if (c.rolling30_r === null || c.rolling30_r === '') { $('fR30').textContent = '–'; $('fR30Sub').textContent = 'Add it in Settings'; $('fR30').className = 'fact-num'; }
-    else { const r = +c.rolling30_r; $('fR30').textContent = (r > 0 ? '+' : '') + r.toFixed(1) + 'R'; $('fR30').className = 'fact-num ' + (r > 0 ? 'pos' : 'neg'); $('fR30Sub').textContent = 'Expected about +12R'; }
+    else { const r = +c.rolling30_r; $('fR30').textContent = (r > 0 ? '+' : '') + r.toFixed(1) + 'R'; $('fR30').className = 'fact-num ' + (r > 0 ? 'pos' : 'neg'); $('fR30Sub').textContent = c.journal_synced_at ? `${c.journal_wins ?? 0}W / ${c.journal_losses ?? 0}L · ${c.journal_streak ? c.journal_streak + ' losses running · ' : ''}synced ${ago(c.journal_synced_at)}` : 'Expected about +12R'; }
 
     renderBoard(P);
     renderQuick();
